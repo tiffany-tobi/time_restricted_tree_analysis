@@ -1,0 +1,255 @@
+---
+title: "Untitled"
+output: html_document
+date: "2025-05-08"
+---
+
+```{r setup, include=FALSE}
+setwd("N:/Genomics/Public/LSDV_Tiffany/Time_Restricted_Trees/")
+
+library(ape)
+library(ggplot2)
+library(phytools)
+library(treeio)
+library(adephylo)
+library(dplyr)
+library(readr)
+library(ggpmisc)
+library(stats)
+
+#gtpv
+gtpv_tree <- read.tree("gtpv.raxml.bestTree")
+gtpv_dates <- read.csv("gtpv_update.csv")
+gtpv_dates <- gtpv_dates[match(gtpv_tree$tip.label, gtpv_dates$Sample.Name), ]
+gtpv_tree <- midpoint.root(gtpv_tree)
+gtpv_root_dists <- distRoot(gtpv_tree)
+gtpv_df <- data.frame(sample = gtpv_tree$tip.label,
+              dates = gtpv_dates$Date.Collected, distance = gtpv_root_dists)
+
+gtpv_plot <- ggplot(gtpv_df, aes(x = dates, y = distance)) + 
+  geom_point() + 
+  geom_smooth(method = "lm", color = "darkred") + 
+  labs(x = "Sampling Date", y = "Root-to-Tip Distance",
+       title = "GTPV Root-to-Tip Regression") + 
+  theme_minimal() + 
+  theme(plot.title = element_text(hjust = 0.5)) + 
+  stat_poly_eq(use_label(c("R2"))) 
+
+gtpv_fit <- lm(distance ~ dates, data = gtpv_df)
+summary(gtpv_fit)
+
+gtpv_x_intercept <- -coef(gtpv_fit)["(Intercept)"]/coef(gtpv_fit)["dates"]
+
+gtpv_plot_mrca <- ggplot(gtpv_df, aes(x = dates, y = distance)) + 
+  geom_point() + 
+  geom_smooth(method = "lm", color = "darkred", se = FALSE, fullrange = TRUE) + 
+  labs(x = "Sampling Date", y = "Root-to-Tip Distance",
+       title = "GTPV Root-to-Tip Regression with estimated MRCA date") + 
+  theme_minimal() + 
+  theme(plot.title = element_text(hjust = 0.5)) + 
+  stat_poly_eq(use_label(c("eq", "R2"))) +
+  scale_x_continuous(limits = c(gtpv_x_intercept, 2020)) +
+  annotate("text", x=-5000, y= 0.0057, label="P[adj] == 0.637", fontface = "italic", parse = TRUE)
+
+#sppv
+sppv_tree <- read.tree("sppv.raxml.bestTree")
+sppv_dates <- read.csv("sppv_update.csv")
+sppv_tree <- midpoint.root(sppv_tree)
+sppv_dates <- sppv_dates[match(sppv_tree$tip.label, sppv_dates$Sample.Name), ]
+sppv_root_dists <- distRoot(sppv_tree)
+sppv_df <- data.frame(sample = sppv_tree$tip.label, dates = sppv_dates$Date.Collected, distance = sppv_root_dists)
+
+sppv_plot <- ggplot(sppv_df, aes(x = dates, y = distance)) + 
+  geom_point() + 
+  geom_smooth(method = "lm", color = "darkred") + 
+  labs(x = "Sampling Date", y = "Root-to-Tip Distance", title = "SPPV Root-to-Tip Regression") + 
+  theme_minimal() + 
+  theme(plot.title = element_text(hjust = 0.5)) + 
+  stat_poly_eq(use_label(c("R2"))) 
+
+sppv_fit <- lm(distance ~ dates, data = sppv_df)
+summary(sppv_fit)
+
+sppv_x_intercept <- -coef(sppv_fit)["(Intercept)"]/coef(sppv_fit)["dates"]
+
+sppv_plot_mrca <- ggplot(sppv_df, aes(x = dates, y = distance)) + 
+  geom_point() + 
+  geom_smooth(method = "lm", color = "darkred", se = FALSE, fullrange = TRUE) + 
+  labs(x = "Sampling Date", y = "Root-to-Tip Distance", title = "SPPV Root-to-Tip Regression with estimated MRCA date") + 
+  theme_minimal() + 
+  theme(plot.title = element_text(hjust = 0.5))+ 
+  stat_poly_eq(use_label(c("eq", "R2"))) +
+  scale_x_continuous(limits = c(sppv_x_intercept, 2020)) +
+  annotate("text", x=1480, y= 0.00087, label="P[adj] == 0.637", fontface = "italic", parse = TRUE)
+
+#lsdv clade 1.1
+lsdv_clade1.1_tree <- read.tree("lsdv_clade1.1.raxml.bestTree")
+lsdv_clade1.1_dates <- read.csv("lsdv_clade1.1_update.csv")
+lsdv_clade1.1_tree <- midpoint.root(lsdv_clade1.1_tree)
+lsdv_clade1.1_dates <- lsdv_clade1.1_dates[match(lsdv_clade1.1_tree$tip.label, lsdv_clade1.1_dates$Sample.Name), ]
+lsdv_clade1.1_root_dists <- distRoot(lsdv_clade1.1_tree)
+lsdv_clade1.1_df <- data.frame(sample = lsdv_clade1.1_tree$tip.label, dates = lsdv_clade1.1_dates$Date.Collected, distance = lsdv_clade1.1_root_dists)
+
+lsdv_clade1.1_plot<- ggplot(lsdv_clade1.1_df, aes(x = dates, y = distance)) + 
+  geom_point() + 
+  geom_smooth(method = "lm", color = "darkred") + 
+  labs(x = "Sampling Date", y = "Root-to-Tip Distance", title = "LSDV Clade 1.1 Root-to-Tip Regression") + 
+  theme_minimal() + 
+  theme(plot.title = element_text(hjust = 0.5)) + 
+  stat_poly_eq(use_label(c("R2"))) 
+
+lsdv_clade1.1_fit <- lm(distance ~ dates, data = lsdv_clade1.1_df)
+summary(lsdv_clade1.1_fit)
+
+lsdv_clade1.1_x_intercept <- -coef(lsdv_clade1.1_fit)["(Intercept)"]/coef(lsdv_clade1.1_fit)["dates"]
+
+lsdv_clade1.1_plot_mrca <- ggplot(lsdv_clade1.1_df, aes(x = dates, y = distance)) + 
+  geom_point() + 
+  geom_smooth(method = "lm", color = "darkred", se = FALSE, fullrange = TRUE) + 
+  labs(x = "Sampling Date", y = "Root-to-Tip Distance", title = "LSDV Clade 1.1 Root-to-Tip Regression with estimated MRCA date") + 
+  theme_minimal() + 
+  theme(plot.title = element_text(hjust = 0.5))+ 
+  stat_poly_eq(use_label(c("eq", "R2"))) +
+  scale_x_continuous(limits = c(lsdv_clade1.1_x_intercept, 2020)) +
+  annotate("text", x=-4000, y= 0.0057, label="P[adj] < 0.05", fontface = "italic", parse = TRUE)
+
+
+#lsdv clade 1.2
+lsdv_clade1.2_tree <- read.tree("lsdv_clade1.2.raxml.bestTree")
+lsdv_clade1.2_dates <- read.csv("lsdv_clade1.2_update.csv")
+lsdv_clade1.2_tree <- midpoint.root(lsdv_clade1.2_tree)
+lsdv_clade1.2_dates <- lsdv_clade1.2_dates[match(lsdv_clade1.2_tree$tip.label, lsdv_clade1.2_dates$Sample.Name), ]
+lsdv_clade1.2_root_dists <- distRoot(lsdv_clade1.2_tree)
+lsdv_clade1.2_df <- data.frame(sample = lsdv_clade1.2_tree$tip.label, dates = lsdv_clade1.2_dates$Date.Collected, distance = lsdv_clade1.2_root_dists)
+
+lsdv_clade1.2_plot <- ggplot(lsdv_clade1.2_df, aes(x = dates, y = distance)) + 
+  geom_point() + 
+  geom_smooth(method = "lm", color = "darkred") + 
+  labs(x = "Sampling Date", y = "Root-to-Tip Distance", title = "LSDV Clade 1.2 Root-to-Tip Regression") + 
+  theme_minimal() + 
+  theme(plot.title = element_text(hjust = 0.5)) + 
+  stat_poly_eq(use_label(c("R2"))) 
+
+lsdv_clade1.2_fit <- lm(distance ~ dates, data = lsdv_clade1.2_df)
+summary(lsdv_clade1.2_fit)
+
+lsdv_clade1.2_x_intercept <- -coef(lsdv_clade1.2_fit)["(Intercept)"]/coef(lsdv_clade1.2_fit)["dates"]
+
+lsdv_clade1.2_plot_mrca <- ggplot(lsdv_clade1.2_df, aes(x = dates, y = distance)) + 
+  geom_point() + 
+  geom_smooth(method = "lm", color = "darkred", se = FALSE, fullrange = TRUE) + 
+  labs(x = "Sampling Date", y = "Root-to-Tip Distance", title = "LSDV Clade 1.2 Root-to-Tip Regression with estimated MRCA date") + 
+  theme_minimal() + 
+  theme(plot.title = element_text(hjust = 0.5))+ 
+  stat_poly_eq(use_label(c("eq", "R2"))) +
+  scale_x_continuous(limits = c(lsdv_clade1.2_x_intercept, 2024)) +
+  annotate("text", x=1100, y= 0.0039, label="P[adj] < 0.01", fontface = "italic", parse = TRUE)
+
+#lsdv clade 2
+lsdv_clade2_tree <- read.tree("lsdv_clade2.raxml.bestTree")
+lsdv_clade2_dates <- read.csv("lsdv_clade2_update.csv")
+lsdv_clade2_tree <- midpoint.root(lsdv_clade2_tree)
+lsdv_clade2_dates <- lsdv_clade2_dates[match(lsdv_clade2_tree$tip.label, lsdv_clade2_dates$Sample.Name), ]
+lsdv_clade2_root_dists <- distRoot(lsdv_clade2_tree)
+lsdv_clade2_df <- data.frame(sample = lsdv_clade2_tree$tip.label, dates = lsdv_clade2_dates$Date.Collected, distance = lsdv_clade2_root_dists)
+
+lsdv_clade2_plot <- ggplot(lsdv_clade2_df, aes(x = dates, y = distance)) + 
+  geom_point() + 
+  geom_smooth(method = "lm", color = "darkred") + 
+  labs(x = "Sampling Date", y = "Root-to-Tip Distance", title = "LSDV Clade 2 Root-to-Tip Regression") + 
+  theme_minimal() + 
+  theme(plot.title = element_text(hjust = 0.5)) + 
+  stat_poly_eq(use_label(c("R2"))) 
+
+lsdv_clade2_fit <- lm(distance ~ dates, data = lsdv_clade2_df)
+summary(lsdv_clade2_fit)
+
+lsdv_clade2_x_intercept <- -coef(lsdv_clade2_fit)["(Intercept)"]/coef(lsdv_clade2_fit)["dates"]
+
+lsdv_clade2_plot_mrca <- ggplot(lsdv_clade2_df, aes(x = dates, y = distance)) + 
+  geom_point() + 
+  geom_smooth(method = "lm", color = "darkred", se = FALSE, fullrange = TRUE) + 
+  labs(x = "Sampling Date", y = "Root-to-Tip Distance", title = "LSDV Clade 2 Root-to-Tip Regression with estimated MRCA date") + 
+  theme_minimal() + 
+  theme(plot.title = element_text(hjust = 0.5))+ 
+  stat_poly_eq(use_label(c("eq", "R2"))) +
+  scale_x_continuous(limits = c(2019, lsdv_clade2_x_intercept)) +
+  annotate("text", x=2020, y= 0.003, label="P[adj] == 0.277", fontface = "italic", parse = TRUE)
+
+
+#cppv with lsdv clade 1.2
+cppv_with_lsdv_clade1.2_tree <- read.tree("all_cppv_lsdv_wt.raxml.bestTree")
+cppv_with_lsdv_clade1.2_dates <- read.csv("cppv_with_lsdv_clade1.2_update.csv")
+cppv_with_lsdv_clade1.2_tree <- midpoint.root(cppv_with_lsdv_clade1.2_tree)
+cppv_with_lsdv_clade1.2_dates <- cppv_with_lsdv_clade1.2_dates[match(cppv_with_lsdv_clade1.2_tree$tip.label, cppv_with_lsdv_clade1.2_dates$Sample.Name), ]
+cppv_with_lsdv_clade1.2_root_dists <- distRoot(cppv_with_lsdv_clade1.2_tree)
+cppv_with_lsdv_clade1.2_df <- data.frame(sample = cppv_with_lsdv_clade1.2_tree$tip.label, dates = cppv_with_lsdv_clade1.2_dates$Date.Collected, distance = cppv_with_lsdv_clade1.2_root_dists)
+
+cppv_with_lsdv_clade1.2_plot <- ggplot(cppv_with_lsdv_clade1.2_df, aes(x = dates, y = distance)) + 
+  geom_point() + 
+  geom_smooth(method = "lm", color = "darkred") + 
+  labs(x = "Sampling Date", y = "Root-to-Tip Distance", title = "CPPV with LSDV Clade 1.2 Root-to-Tip Regression") + 
+  theme_minimal() + 
+  theme(plot.title = element_text(hjust = 0.5)) + 
+  stat_poly_eq(use_label(c("R2"))) 
+
+cppv_with_lsdv_clade1.2_fit <- lm(distance ~ dates, data = cppv_with_lsdv_clade1.2_df)
+summary(cppv_with_lsdv_clade1.2_fit)
+
+cppv_with_lsdv_clade1.2_x_intercept <- -coef(cppv_with_lsdv_clade1.2_fit)["(Intercept)"]/coef(cppv_with_lsdv_clade1.2_fit)["dates"]
+
+cppv_with_lsdv_clade1.2_plot_mrca <- ggplot(cppv_with_lsdv_clade1.2_df, aes(x = dates, y = distance)) + 
+  geom_point() + 
+  geom_smooth(method = "lm", color = "darkred", se = FALSE, fullrange = TRUE) + 
+  labs(x = "Sampling Date", y = "Root-to-Tip Distance", title = "CPPV with LSDV Clade 1.2 Root-to-Tip Regression with estimated MRCA date") + 
+  theme_minimal() + 
+  theme(plot.title = element_text(hjust = 0.5))+
+  stat_poly_eq(use_label(c("eq", "R2")), label.x = "right") +
+  scale_x_continuous(limits = c(1958, cppv_with_lsdv_clade1.2_x_intercept))
+
+#cppv
+cppv_tree <- read.tree("all_cppv.raxml.bestTree")
+cppv_dates <- read.csv("cppv_update.csv")
+cppv_tree <- midpoint.root(cppv_tree)
+cppv_dates <- cppv_dates[match(cppv_tree$tip.label, cppv_dates$Sample.Name), ]
+cppv_root_dists <- distRoot(cppv_tree)
+cppv_df <- data.frame(sample = cppv_tree$tip.label, dates = cppv_dates$Date.Collected, distance = cppv_root_dists)
+
+cppv_plot <- ggplot(cppv_df, aes(x = dates, y = distance)) + 
+  geom_point() + 
+  geom_smooth(method = "lm", color = "darkred") + 
+  labs(x = "Sampling Date", y = "Root-to-Tip Distance", title = "CPPV Root-to-Tip Regression") + 
+  theme_minimal() + 
+  theme(plot.title = element_text(hjust = 0.5)) + 
+  stat_poly_eq(use_label(c("R2"))) 
+
+cppv_fit <- lm(distance ~ dates, data = cppv_df)
+summary(cppv_fit)
+
+cppv_x_intercept <- -coef(cppv_fit)["(Intercept)"]/coef(cppv_fit)["dates"]
+
+cppv_plot_mrca <- ggplot(cppv_df, aes(x = dates, y = distance)) + 
+  geom_point() + 
+  geom_smooth(method = "lm", color = "darkred", se = FALSE, fullrange = TRUE) + 
+  labs(x = "Sampling Date", y = "Root-to-Tip Distance", title = "CPPV Root-to-Tip Regression with estimated MRCA date") + 
+  theme_minimal() + 
+  theme(plot.title = element_text(hjust = 0.5)) +
+  stat_poly_eq(use_label(c("eq", "R2")), label.x = "right") +
+  scale_x_continuous(limits = c(1950, cppv_x_intercept))
+
+#adjusted p values
+adjustdf <- data.frame(species=c("gtpv","sppv","lsdv_clade_1.1","lsdv_clade_1.2","lsdv_clade_2","cppv_with_wt", "cppv"), p.value=c(0.5914, 0.6366, 0.0058229, 0.001571, 0.1979, 0.03872, 1.618e-05))
+
+ad <- data.frame(species=c("gtpv","sppv","lsdv_clade_1.1","lsdv_clade_1.2","lsdv_clade_2"), p.value=c(0.5914, 0.6366, 0.0058229, 0.001571, 0.1979))
+
+getAdjustPval <- function(df, pAdjustMethod="fdr", ...) {
+    if(is.null(df$p.value)) {
+        stop("p-value is required")
+    } else {
+        p <- df$p.value
+        df$adjust.pvalue <- p.adjust(p, method = pAdjustMethod)
+        df
+    }
+}
+getAdjustPval(adjustdf)
+```
